@@ -5,7 +5,7 @@ from pathlib import Path
 SERVICES = [
     ("website", "大学公式Webサイト", "https://www.kyoto-su.ac.jp/"),
     ("moodle", "moodle", "https://cclms.kyoto-su.ac.jp/"),
-    ("gakunin", "学認（認証方式選択画面）", "https://gakunin.kyoto-su.ac.jp/user/authselect.php"),
+    ("gakunin", "学認", "https://gakunin.kyoto-su.ac.jp/user/authselect.php"),
     ("bindnote", "POST（BIND.note）", "https://post.kyoto-su.ac.jp/bn/"),
     ("ccinfo", "コンピュータ環境の使い方", "https://www.kyoto-su.ac.jp/ccinfo/"),
     ("m365", "Microsoft 365", "https://www.microsoft365.com/"),
