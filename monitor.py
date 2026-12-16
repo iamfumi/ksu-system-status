@@ -1,11 +1,16 @@
-import json, ssl, socket, time, urllib.request, urllib.error
+import json, ssl, socket, time, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 SERVICES = [
     ("website", "大学公式Webサイト", "https://www.kyoto-su.ac.jp/"),
     ("moodle", "moodle", "https://cclms.kyoto-su.ac.jp/"),
-    ("gakunin", "学認", "https://gakunin.kyoto-su.ac.jp/"),
+    ("gakunin", "学認（認証方式選択画面）", "https://gakunin.kyoto-su.ac.jp/user/authselect.php"),
+    ("bindnote", "POST（BIND.note）", "https://post.kyoto-su.ac.jp/bn/"),
+    ("ccinfo", "コンピュータ環境の使い方", "https://www.kyoto-su.ac.jp/ccinfo/"),
+    ("m365", "Microsoft 365", "https://www.microsoft365.com/"),
+    ("outlook", "Outlook", "https://outlook.office.com/"),
+    ("teams", "Microsoft Teams", "https://teams.microsoft.com/"),
 ]
 path = Path("docs/status.json")
 now = datetime.now(timezone.utc)
@@ -33,7 +38,7 @@ for ident, name, url in SERVICES:
                 expires = datetime.fromtimestamp(ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"]),timezone.utc).isoformat()
     except (OSError, ValueError, KeyError):
         pass
-    history = [h for h in previous.get(ident,{}).get("history",[]) if datetime.fromisoformat(h["at"]) >= now-timedelta(days=30)]
+    history = [h for h in (previous.get(ident,{}).get("history",[]) if previous.get(ident,{}).get("url")==url else []) if datetime.fromisoformat(h["at"]) >= now-timedelta(days=30)]
     history.append({"at":now.isoformat(),"state":state,"ms":ms})
     services.append({"id":ident,"name":name,"url":url,"state":state,"ms":ms,"code":code,"expires":expires,"history":history})
 path.parent.mkdir(exist_ok=True)
