@@ -1,0 +1,16 @@
+name: Diagnostic - Multiple cron entries
+on:
+  schedule:
+    - cron: '16 * * * *'
+    - cron: '36 * * * *'
+    - cron: '56 * * * *'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "Trigger: $GITHUB_EVENT_NAME"
+          date -u
