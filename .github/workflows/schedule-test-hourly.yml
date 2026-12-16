@@ -1,0 +1,14 @@
+name: Diagnostic - Hourly only
+on:
+  schedule:
+    - cron: '19 * * * *'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "Trigger: $GITHUB_EVENT_NAME"
+          date -u
