@@ -11,13 +11,25 @@ controls.append(periodNote);
 document.querySelector("#services").before(controls);
 function updateControls(){buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));periodNote.textContent="直近"+periods[selected].label+"（1マス："+periods[selected].unit+"）";}
 updateControls();
+function showSummary(summary,services,stale){
+ const groups={down:[],slow:[],unknown:[]};
+ for(const s of services){const state=stale?"unknown":s.state;if(state!=="up")(groups[state]||groups.unknown).push(s.name)}
+ const state=groups.down.length?"down":groups.slow.length?"slow":groups.unknown.length||stale||!services.length?"unknown":"up";
+ const titles={up:"正常稼働中",slow:"一部サービスに応答遅延あり",down:"一部サービスに接続障害あり",unknown:"稼働状況が未確認"};
+ const symbols={up:"✓",slow:"!",down:"!",unknown:"?"};
+ summary.className="summary-"+state;summary.setAttribute("role","status");
+ const heading=el("div","","summary-heading");heading.append(el("span",symbols[state],"summary-symbol"),el("strong",titles[state]));summary.replaceChildren(heading);
+ if(state==="up")summary.append(el("p","すべての監視対象は正常です。"));
+ else if(stale||!services.length)summary.append(el("p","最新の監視結果を取得できていません。"));
+ else for(const k of ["down","slow","unknown"])if(groups[k].length)summary.append(el("p",labels[k]+"："+groups[k].join("，")));
+}
 function render(d){
  const summary=document.querySelector("#summary"),root=document.querySelector("#services");
  try{
  const period=periods[selected];
  const now=Date.now(), stale=!d.updated||now-Date.parse(d.updated)>20*60000;
  root.replaceChildren();
- summary.textContent=stale||!d.services.length?"監視結果未確認":d.services.every(s=>s.state==="up")?"すべての監視対象は正常":"一部の監視対象に異常または未確認があります";
+ showSummary(summary,d.services,stale);
  document.querySelector("#updated").textContent=d.updated?"最終確認："+fmt(d.updated)+" JST":"最終確認：未実施";
  const groups=[["学内システム",["website","moodle","gakunin","bindnote","ccinfo"]],["外部クラウドサービス",["m365","outlook","teams"]]];
  for(const [group,ids] of groups){
@@ -31,7 +43,7 @@ function render(d){
  const rates=[1,7,30].map(n=>{const h=s.history.filter(x=>Date.parse(x.at)>now-n*86400000&&x.state!=="unknown");return n+"日："+(h.length?(100*h.filter(x=>x.state!=="down").length/h.length).toFixed(2)+"%（"+h.length+"回）":"—")});a.append(el("p",rates.join("　")));
  root.append(a)
  }}
- }catch(e){summary.textContent="監視結果を取得できません（未確認）";root.replaceChildren();document.querySelector("#updated").textContent=""}
+ }catch(e){showSummary(summary,[],true);root.replaceChildren();document.querySelector("#updated").textContent=""}
  }
-async function refresh(){try{const r=await fetch("status.json",{cache:"no-store"});if(!r.ok)throw Error();latest=await r.json();render(latest)}catch(e){latest=null;document.querySelector("#summary").textContent="監視結果を取得できません（未確認）";document.querySelector("#services").replaceChildren();document.querySelector("#updated").textContent=""}}
+async function refresh(){try{const r=await fetch("status.json",{cache:"no-store"});if(!r.ok)throw Error();latest=await r.json();render(latest)}catch(e){latest=null;showSummary(document.querySelector("#summary"),[],true);document.querySelector("#services").replaceChildren();document.querySelector("#updated").textContent=""}}
 refresh();setInterval(refresh,60000);
