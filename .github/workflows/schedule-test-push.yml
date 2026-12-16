@@ -1,0 +1,16 @@
+name: Diagnostic - Push control
+on:
+  push:
+    paths:
+      - '.github/workflows/schedule-test-push.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "Trigger: $GITHUB_EVENT_NAME"
+          date -u
