@@ -1,0 +1,15 @@
+name: Diagnostic - Tokyo timezone
+on:
+  schedule:
+    - cron: '8,28,48 * * * *'
+      timezone: 'Asia/Tokyo'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "Trigger: $GITHUB_EVENT_NAME"
+          date -u
