@@ -21,7 +21,10 @@ for ident, name, url in SERVICES:
     start = time.monotonic()
     code = None
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "KSU-status-test/1.0"})
+        headers = {"User-Agent": "KSU-status-test/1.0"}
+        if ident == "outlook":
+            headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "ja,en;q=0.8"}
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=10) as response:
             code = response.status
     except urllib.error.HTTPError as e:
@@ -29,7 +32,7 @@ for ident, name, url in SERVICES:
     except (OSError, ValueError):
         pass
     ms = round((time.monotonic()-start)*1000)
-    state = ("slow" if ms > 3000 else "up") if code and 200 <= code < 400 else ("unknown" if code in (401,403,429) else "down")
+    state = ("slow" if ms > 3000 else "up") if code and 200 <= code < 400 else ("unknown" if (code in (401,403,429) or (ident == "outlook" and code == 417)) else "down")
     expires = None
     try:
         host = urllib.parse.urlsplit(url).hostname
@@ -39,7 +42,9 @@ for ident, name, url in SERVICES:
     except (OSError, ValueError, KeyError):
         pass
     history = [h for h in (previous.get(ident,{}).get("history",[]) if previous.get(ident,{}).get("url")==url else []) if datetime.fromisoformat(h["at"]) >= now-timedelta(days=30)]
+    if ident == "outlook" and previous.get(ident, {}).get("probe_version") != 2:
+        history = []
     history.append({"at":now.isoformat(),"state":state,"ms":ms})
-    services.append({"id":ident,"name":name,"url":url,"state":state,"ms":ms,"code":code,"expires":expires,"history":history})
+    services.append({"id":ident,"name":name,"url":url,"state":state,"ms":ms,"code":code,"expires":expires,"history":history,"probe_version":2 if ident=="outlook" else 1})
 path.parent.mkdir(exist_ok=True)
 path.write_text(json.dumps({"updated":now.isoformat(),"services":services},ensure_ascii=False,separators=(",",":")))
