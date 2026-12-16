@@ -19,7 +19,7 @@ async function refresh(){
  a.append(el("p",stale?"応答時間：未確認":"応答時間："+(s.code?s.ms+" ms":"取得不可")+" ／ HTTP "+(s.code||"—")));
  const bars=el("div","","bars");for(let i=29;i>=0;i--){const end=now-i*86400000,start=end-86400000;const h=s.history.filter(x=>Date.parse(x.at)>start&&Date.parse(x.at)<=end);const valid=h.filter(x=>x.state!=="unknown");const st=!valid.length?"unknown":valid.some(x=>x.state==="down")?"down":valid.some(x=>x.state==="slow")?"slow":"up";const b=el("span","",st);b.title=fmt(start)+" ～ "+fmt(end)+" "+labels[st];bars.append(b)}a.append(bars);
  const rates=[1,7,30].map(n=>{const h=s.history.filter(x=>Date.parse(x.at)>now-n*86400000&&x.state!=="unknown");return n+"日："+(h.length?(100*h.filter(x=>x.state!=="down").length/h.length).toFixed(2)+"%（"+h.length+"回）":"—")});a.append(el("p",rates.join("　")));
- a.append(el("p","SSL証明書："+(s.expires?fmt(s.expires)+"（残り"+Math.floor((Date.parse(s.expires)-now)/86400000)+"日）":"未確認")));root.append(a)
+ root.append(a)
  }}
  }catch(e){summary.textContent="監視結果を取得できません（未確認）";root.replaceChildren();document.querySelector("#updated").textContent=""}
 }refresh();setInterval(refresh,60000);
